@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3
+
+- Prevent retained Connect status from overriding a stopped or unknown global
+  state, while preserving the workaround for Connect's incorrect paused state.
+- Stop accumulating listening time when the reported track position is frozen,
+  preventing retained metadata and a stale playing flag from producing scrobbles.
+
+Validation: 30 tests pass and Ruff reports no issues. Verified on the Raspberry
+Pi with live Eversolo metadata and a fake Last.fm client: a frozen position adds
+no listening time or scrobbles, while advancing playback still counts normally.
+
 ## 0.1.2
 
 - Ignore stale track metadata while Eversolo is stopped or paused instead of

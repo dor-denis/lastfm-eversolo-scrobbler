@@ -105,3 +105,19 @@ def test_tidal_connect_uses_source_play_status_when_global_state_is_wrong() -> N
     assert result.track is not None
     assert result.track.title == "Life Signs"
     assert result.playing
+
+
+def test_connect_stale_play_status_cannot_override_stopped_or_unknown_state() -> None:
+    for state in (0, 1, 2, None, "invalid"):
+        result = parse_playback(
+            {"state": state, "playType": 6, "everSoloPlayInfo": {"playStatus": 2}}
+        )
+        assert not result.playing
+
+
+def test_connect_status_one_can_report_global_playing() -> None:
+    # Verified on PLAY v1.6.15: status=1 accompanies advancing playback.
+    result = parse_playback(
+        {"state": 3, "playType": 6, "everSoloPlayInfo": {"playStatus": 1}}
+    )
+    assert result.playing

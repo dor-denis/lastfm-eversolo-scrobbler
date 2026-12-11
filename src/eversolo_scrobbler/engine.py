@@ -92,7 +92,14 @@ class ScrobbleEngine:
             # position. Correct the start timestamp without treating this as a replay.
             active.started_at = int(wall - playback.position)
         elapsed = max(0.0, min(now - active.last_tick, 30.0))
-        if playback.playing and active.was_playing:
+        position_advancing = (
+            playback.position is None
+            or active.last_position is None
+            or playback.position > active.last_position
+        )
+        # Some firmware retains both metadata and a playing flag after playback ends.
+        # A frozen position is not evidence of listening, even with that flag set.
+        if playback.playing and active.was_playing and position_advancing:
             active.listened += elapsed
         active.was_playing = playback.playing
         active.last_tick = now

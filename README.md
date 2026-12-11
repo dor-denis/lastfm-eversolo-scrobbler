@@ -4,13 +4,14 @@ A small, headless Python daemon that reads playback metadata directly from an Ev
 
 The Eversolo interface used here is the same local HTTP interface used by the community [Eversolo Home Assistant integration](https://github.com/hchris1/Eversolo). It is not a published vendor SDK, so firmware changes may require parser updates. The current parser handles the internal player, Bluetooth, and Spotify Connect response shapes known to that integration.
 
-Apple Music and Tidal Connect are supported when Eversolo supplies artist and title metadata. Tidal Connect uses its source-specific playback status because tested PLAY firmware reports an incorrect global paused state while playback advances. Apple Classical currently leaves `artistName` empty, so those items are deliberately skipped rather than incorrectly scrobbling stale metadata from a previous playback source.
+Apple Music and Tidal Connect are supported when Eversolo supplies artist and title metadata. Tidal Connect uses its source-specific playback status when tested PLAY firmware reports an incorrect global paused state while playback advances. A stopped or unknown global state cannot be overridden by retained Connect metadata. Apple Classical currently leaves `artistName` empty, so those items are deliberately skipped rather than incorrectly scrobbling stale metadata from a previous playback source.
 
 ## Scrobbling behaviour
 
 - Sends `track.updateNowPlaying` when a new play is detected in the playing state, followed by one confirmation refresh after 15 seconds to handle an occasionally accepted-but-not-visible Last.fm update. Stopped or paused metadata never starts a play.
 - Scrobbles only tracks longer than 30 seconds, after listening to half the track or four minutes, whichever comes first.
 - Counts elapsed time only between playing observations rather than trusting the seek position, so pauses, resume transitions, and forward seeks do not create false scrobbles.
+- When positions are available, counts listening time only while the position advances. A frozen last track cannot accumulate listening time from a stale playing flag.
 - Detects replay of the same track when its position moves backwards.
 - Stores eligible submissions in SQLite before sending. Pending submissions survive restarts and temporary Last.fm/network failures.
 - Queues each detected play once. Listening to the same song again can produce a new scrobble, including after daemon restarts. Existing databases remain compatible; the old permanent song-suppression history is ignored.

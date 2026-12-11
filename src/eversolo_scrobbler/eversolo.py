@@ -92,7 +92,11 @@ def parse_playback(state: dict[str, Any]) -> Playback:
     # Connect playback on tested PLAY firmware reports global state=4 (normally paused)
     # even while its position advances. For playType 6, playStatus=2 is the reliable
     # source-specific playing signal.
-    connect_playing = play_type == 6 and external_play_status == 2
+    # A retained Connect status must not override a stopped/unknown global state.
+    # Other firmware reports playStatus=1 while global state=3 and position advances,
+    # so source status alone cannot veto global playing. The engine also checks
+    # position progress to avoid counting time from a retained playing signal.
+    connect_playing = raw_state == 4 and play_type == 6 and external_play_status == 2
     return Playback(
         track=track,
         playing=raw_state == 3 or connect_playing,

@@ -266,3 +266,28 @@ async def test_pending_repeat_listens_survive_restart_without_extra_queue_entrie
     assert lastfm.scrobbles == [(track, 1_000), (track, 1_100)]
     assert queue.first() is None
     queue.close()
+
+
+async def test_retained_playing_flag_with_frozen_position_does_not_scrobble(
+    tmp_path: Path,
+) -> None:
+    lastfm = FakeLastfm()
+    queue = ScrobbleQueue(tmp_path / "state.db")
+    engine = ScrobbleEngine(lastfm, queue)
+    track = Track("Sneaker Pimps", "Stale track", duration=100)
+    await engine.observe(Playback(track, True, 0), monotonic=0, wall_time=1_000)
+    await engine.observe(Playback(track, True, 10), monotonic=10, wall_time=1_010)
+    for tick in range(20, 601, 10):
+        await engine.observe(Playback(track, True, 10), monotonic=tick, wall_time=1_000 + tick)
+    assert engine.active is not None
+    assert engine.active.listened == 10
+    assert lastfm.scrobbles == []
+    assert queue.first() is None
+
+    # Only new listening counts when the position starts advancing again.
+    for tick, position in [(610, 20), (630, 40), (640, 50)]:
+        await engine.observe(
+            Playback(track, True, position), monotonic=tick, wall_time=1_000 + tick
+        )
+    assert lastfm.scrobbles == [(track, 1_000)]
+    queue.close()
