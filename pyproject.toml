@@ -12,7 +12,7 @@ license = {text = "MIT"}
 dependencies = ["aiohttp>=3.9,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=2.4"]
 
 [project.scripts]
 eversolo-scrobbler = "eversolo_scrobbler.cli:main"
@@ -27,3 +27,5 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 
+[tool.mypy]
+strict = true

@@ -40,7 +40,7 @@ class LastfmClient:
     async def _post(self, params: dict[str, Any]) -> dict[str, Any]:
         try:
             async with self.session.post(API_URL, data=self._signed(params)) as response:
-                payload = await response.json(content_type=None)
+                payload: dict[str, Any] = await response.json(content_type=None)
                 if response.status >= 500:
                     raise LastfmError(f"Last.fm HTTP {response.status}", retryable=True)
         except TimeoutError as exc:

@@ -52,10 +52,11 @@ def _seconds(value: Any, *, allow_zero: bool = False) -> int | None:
 def parse_playback(state: dict[str, Any]) -> Playback:
     """Translate internal-player and external-app playback response shapes."""
     raw_state = state.get("state")
-    try:
-        raw_state = int(raw_state)
-    except (TypeError, ValueError):
-        raw_state = None
+    if raw_state is not None:
+        try:
+            raw_state = int(raw_state)
+        except (TypeError, ValueError):
+            raw_state = None
     play_type = state.get("playType")
     external_info = (state.get("everSoloPlayInfo") or {}).get("everSoloPlayAudioInfo") or {}
     if play_type is not None and play_type != 5:
